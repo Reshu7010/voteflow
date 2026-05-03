@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Civic Knowledge Quiz | VoteFlow</title>
+    <meta name="description" content="Test your civic knowledge with our AI-generated quiz.">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/navigation.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .quiz-container {
+            max-width: 800px;
+            margin: 120px auto 60px;
+            padding: 0 24px;
+        }
+
+        /* Home Screen */
+        .quiz-setup {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 48px;
+            box-shadow: var(--glow-gold-sm);
+        }
+
+        .topic-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .topic-pill {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .topic-pill.selected {
+            background: var(--gold-glow);
+            border-color: var(--gold-primary);
+            color: var(--gold-primary);
+        }
+
+        /* Quiz Interface */
+        .quiz-interface {
+            display: none;
+            animation: pageFadeIn 0.4s forwards;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-elevated);
+            border-radius: 4px;
+            margin-bottom: 32px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--gold-primary);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .question-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 40px;
+            margin-bottom: 32px;
+        }
+
+        .question-text {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            margin-bottom: 32px;
+            line-height: 1.4;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .option-btn {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            padding: 16px 24px;
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--gold-soft);
+            background: var(--bg-card);
+        }
+
+        .option-letter {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--text-secondary);
+        }
+
+        .option-btn:hover:not(:disabled) .option-letter {
+            border-color: var(--gold-primary);
+            color: var(--gold-primary);
+        }
+
+        /* Answer States */
+        .option-btn.correct {
+            background: rgba(52, 211, 153, 0.1);
+            border-color: var(--green-success);
+        }
+        .option-btn.correct .option-letter {
+            background: var(--green-success);
+            color: var(--bg-primary);
+            border-color: var(--green-success);
+        }
+
+        .option-btn.wrong {
+            background: rgba(248, 113, 113, 0.1);
+            border-color: var(--red-alert);
+        }
+        .option-btn.wrong .option-letter {
+            background: var(--red-alert);
+            color: var(--bg-primary);
+            border-color: var(--red-alert);
+        }
+
+        .explanation-box {
+            display: none;
+            margin-top: 24px;
+            padding: 24px;
+            border-radius: 8px;
+            background: var(--bg-elevated);
+            border-left: 4px solid var(--gold-primary);
+            animation: pageFadeIn 0.3s forwards;
+        }
+
+        /* Results Screen */
+        .results-screen {
+            display: none;
+            text-align: center;
+            animation: pageFadeIn 0.4s forwards;
+        }
+
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 8px solid var(--bg-elevated);
+            margin: 0 auto 32px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .score-circle.high { border-color: var(--green-success); }
+        .score-circle.med { border-color: var(--gold-primary); }
+        .score-circle.low { border-color: var(--red-alert); }
+
+        .score-number {
+            font-family: var(--font-heading);
+            font-size: 3.5rem;
+            color: var(--text-primary);
+            font-weight: 800;
+        }
+
+        .grade-badge {
+            display: inline-block;
+            background: var(--gold-glow);
+            color: var(--gold-primary);
+            padding: 8px 24px;
+            border-radius: 24px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 40px;
+        }
+
+        .breakdown-table {
+            width: 100%;
+            text-align: left;
+            border-collapse: collapse;
+            margin-bottom: 40px;
+        }
+
+        .breakdown-table th, .breakdown-table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .breakdown-table th {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(7, 9, 15, 0.9);
+            z-index: 3000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        @media (max-width: 768px) {
+            .quiz-setup { padding: 24px; }
+            .question-card { padding: 24px; }
+            .question-text { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="navbar-brand">
+                <img src="assets/logo.svg" alt="VoteFlow Logo">
+                VoteFlow
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="how-elections-work.html" class="nav-link">How Elections Work</a>
+                <a href="journey.html" class="nav-link">My Voting Journey</a>
+                <a href="ai-guide.html" class="nav-link">AI Guide</a>
+                <a href="timeline.html" class="nav-link">Timeline</a>
+                <a href="glossary.html" class="nav-link">Glossary</a>
+            </div>
+            <button class="mobile-menu-btn" aria-label="Toggle Menu">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+    </nav>
+    <div class="mobile-nav-overlay"></div>
+
+    <main class="quiz-container">
+        
+        <!-- Setup Screen -->
+        <div id="setup-screen" class="quiz-setup">
+            <div style="text-align: center; margin-bottom: 40px;">
+                <i data-lucide="brain-circuit" style="width: 48px; height: 48px; color: var(--gold-primary); margin-bottom: 16px;"></i>
+                <h1 class="text-gold" style="font-size: 2.5rem;">Test Your Civic Knowledge</h1>
+                <p>Generate a custom quiz powered by VoteFlow AI.</p>
+            </div>
+
+            <div class="input-group">
+                <label>Difficulty</label>
+                <select id="quiz-difficulty">
+                    <option value="Beginner">Beginner</option>
+                    <option value="Intermediate">Intermediate</option>
+                    <option value="Advanced">Advanced</option>
+                </select>
+            </div>
+
+            <div class="input-group" style="margin-top: 24px;">
+                <label>Topics (Select at least one)</label>
+                <div class="topic-selector" id="topic-selector">
+                    <div class="topic-pill selected">Election Types</div>
+                    <div class="topic-pill selected">Voting Process</div>
+                    <div class="topic-pill">Electoral Systems</div>
+                    <div class="topic-pill">History</div>
+                </div>
+            </div>
+
+            <div class="input-group" style="margin-top: 24px;">
+                <label>Number of Questions</label>
+                <select id="quiz-count">
+                    <option value="5">5 Questions</option>
+                    <option value="10">10 Questions</option>
+                </select>
+            </div>
+
+            <button id="generate-btn" class="btn btn-gold" style="width: 100%; margin-top: 32px; padding: 16px;">
+                <i data-lucide="sparkles"></i> Generate AI Quiz
+            </button>
+        </div>
+
+        <!-- Quiz Interface -->
+        <div id="quiz-interface" class="quiz-interface">
+            <div class="progress-header">
+                <span class="badge" id="category-badge">Category</span>
+                <span class="text-secondary" id="progress-text">Question 1 of 5</span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="quiz-progress"></div>
+            </div>
+
+            <div class="question-card">
+                <h2 class="question-text" id="question-text">Loading question...</h2>
+                <div class="options-grid" id="options-grid">
+                    <!-- Options injected here -->
+                </div>
+                
+                <div class="explanation-box" id="explanation-box">
+                    <!-- Explanation injected here -->
+                </div>
+            </div>
+
+            <div style="text-align: right;">
+                <button id="next-q-btn" class="btn btn-gold" style="display: none;">Next Question &rarr;</button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="results-screen">
+            <div class="score-circle" id="score-circle">
+                <div class="score-number" id="score-number">0%</div>
+                <div class="text-secondary">Score</div>
+            </div>
+            
+            <div class="grade-badge" id="grade-badge">Grade</div>
+
+            <h3 style="text-align: left; margin-bottom: 16px;">Review</h3>
+            <div style="overflow-x: auto;">
+                <table class="breakdown-table" id="breakdown-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Question</th>
+                            <th>Your Answer</th>
+                            <th>Correct Answer</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Injected by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="display: flex; gap: 16px; justify-content: center; margin-top: 32px;">
+                <button id="retake-btn" class="btn btn-ghost">Retake Quiz</button>
+                <a href="glossary.html" class="btn btn-gold">Study Glossary</a>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="thinking-dots" style="margin-bottom: 24px;">
+            <span></span><span></span><span></span>
+        </div>
+        <h3 class="text-gold">VoteFlow AI is generating your custom quiz...</h3>
+        <p class="text-secondary" style="margin-top: 8px;">Ensuring questions are factual and non-partisan.</p>
+    </div>
+
+    <script src="js/navigation.js" type="module"></script>
+    <script type="module">
+        import { AI } from './js/ai.js';
+        import { Utils } from './js/utils.js';
+        import { Auth } from './js/auth.js';
+        
+        if (!Auth.requireAuth()) {
+            // Halt script execution if not authenticated
+            throw new Error("Authentication required");
+        }
+
+        if (typeof lucide !== 'undefined' && lucide.createIcons) {
+            lucide.createIcons();
+        }
+
+        // UI Elements
+        const setupScreen = document.getElementById('setup-screen');
+        const quizInterface = document.getElementById('quiz-interface');
+        const resultsScreen = document.getElementById('results-screen');
+        const loadingOverlay = document.getElementById('loading-overlay');
+        
+        // Topic selection
+        const topics = new Set(['Election Types', 'Voting Process']);
+        document.querySelectorAll('.topic-pill').forEach(pill => {
+            pill.addEventListener('click', () => {
+                const topic = pill.innerText;
+                if (topics.has(topic)) {
+                    if (topics.size > 1) { // ensure at least one
+                        topics.delete(topic);
+                        pill.classList.remove('selected');
+                    }
+                } else {
+                    topics.add(topic);
+                    pill.classList.add('selected');
+                }
+            });
+        });
+
+        let quizData = [];
+        let currentIndex = 0;
+        let score = 0;
+        let userAnswers = []; // Store { q: text, userAns: letter, correctAns: letter }
+
+        document.getElementById('generate-btn').addEventListener('click', async () => {
+            const difficulty = document.getElementById('quiz-difficulty').value;
+            const count = document.getElementById('quiz-count').value;
+            const topicsStr = Array.from(topics).join(', ');
+            const country = 'India';
+
+            const prompt = `
+Generate a ${count} question civic education quiz about ${topicsStr} at ${difficulty} difficulty level for the country: ${country}.
+
+Return ONLY valid JSON in this exact format, with no markdown formatting blocks (\`\`\`) around it:
+{
+  "questions": [
+    {
+      "id": 1,
+      "question": "Question text here",
+      "options": {
+        "A": "Option A text",
+        "B": "Option B text", 
+        "C": "Option C text",
+        "D": "Option D text"
+      },
+      "correct": "B",
+      "explanation": "Clear explanation of why B is correct.",
+      "category": "Category name"
+    }
+  ]
+}
+All questions must be strictly non-partisan and factual about election processes only.
+            `;
+
+            loadingOverlay.classList.add('active');
+
+            try {
+                let response = await AI.generateResponse("Generate Quiz", prompt);
+                
+                // Cleanup JSON (sometimes AI wraps in markdown)
+                response = response.replace(/```json/g, '').replace(/```/g, '').trim();
+                
+                const data = JSON.parse(response);
+                if (data && data.questions && data.questions.length > 0) {
+                    quizData = data.questions;
+                    startQuiz();
+                } else {
+                    throw new Error("Invalid format");
+                }
+            } catch (error) {
+                console.error(error);
+                Utils.showToast("Failed to generate quiz. Please try again.");
+            } finally {
+                loadingOverlay.classList.remove('active');
+            }
+        });
+
+        function startQuiz() {
+            setupScreen.style.display = 'none';
+            resultsScreen.style.display = 'none';
+            quizInterface.style.display = 'block';
+            currentIndex = 0;
+            score = 0;
+            userAnswers = [];
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = quizData[currentIndex];
+            
+            document.getElementById('progress-text').innerText = `Question ${currentIndex + 1} of ${quizData.length}`;
+            document.getElementById('quiz-progress').style.width = `${((currentIndex) / quizData.length) * 100}%`;
+            document.getElementById('category-badge').innerText = q.category || 'Civics';
+            document.getElementById('question-text').innerText = q.question;
+
+            const optionsGrid = document.getElementById('options-grid');
+            optionsGrid.innerHTML = '';
+            
+            const expBox = document.getElementById('explanation-box');
+            expBox.style.display = 'none';
+            document.getElementById('next-q-btn').style.display = 'none';
+
+            Object.entries(q.options).forEach(([letter, text]) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = `<div class="option-letter">${letter}</div> <div>${text}</div>`;
+                
+                btn.addEventListener('click', () => handleAnswer(letter, btn, q));
+                optionsGrid.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selectedLetter, btnEl, q) {
+            // Disable all options
+            const btns = document.querySelectorAll('.option-btn');
+            btns.forEach(b => b.disabled = true);
+
+            const isCorrect = selectedLetter === q.correct;
+            if (isCorrect) score++;
+
+            userAnswers.push({
+                question: q.question,
+                userAnswerText: q.options[selectedLetter],
+                correctAnswerText: q.options[q.correct],
+                isCorrect
+            });
+
+            // Highlight answers
+            btns.forEach(b => {
+                const letter = b.querySelector('.option-letter').innerText;
+                if (letter === q.correct) {
+                    b.classList.add('correct');
+                } else if (letter === selectedLetter && !isCorrect) {
+                    b.classList.add('wrong');
+                }
+            });
+
+            // Show explanation
+            const expBox = document.getElementById('explanation-box');
+            expBox.innerHTML = `<strong>${isCorrect ? '✅ Correct!' : '❌ Incorrect.'}</strong> ${q.explanation}`;
+            expBox.style.display = 'block';
+
+            // Show next button
+            const nextBtn = document.getElementById('next-q-btn');
+            nextBtn.style.display = 'inline-flex';
+            if (currentIndex === quizData.length - 1) {
+                nextBtn.innerText = "See Results";
+            } else {
+                nextBtn.innerHTML = "Next Question &rarr;";
+            }
+        }
+
+        document.getElementById('next-q-btn').addEventListener('click', () => {
+            currentIndex++;
+            if (currentIndex < quizData.length) {
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        function showResults() {
+            quizInterface.style.display = 'none';
+            resultsScreen.style.display = 'block';
+
+            const percentage = Math.round((score / quizData.length) * 100);
+            
+            const circle = document.getElementById('score-circle');
+            circle.className = 'score-circle'; // reset
+            if (percentage >= 80) circle.classList.add('high');
+            else if (percentage >= 50) circle.classList.add('med');
+            else circle.classList.add('low');
+
+            document.getElementById('score-number').innerText = `${percentage}%`;
+
+            let grade = '';
+            if (percentage >= 90) grade = "Civic Champion 🏆";
+            else if (percentage >= 70) grade = "Democracy Scholar 📚";
+            else if (percentage >= 50) grade = "Informed Citizen ✅";
+            else grade = "Keep Learning 💪";
+
+            document.getElementById('grade-badge').innerText = grade;
+
+            const tbody = document.querySelector('#breakdown-table tbody');
+            tbody.innerHTML = '';
+            userAnswers.forEach((ans, i) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${i + 1}</td>
+                        <td>${ans.question}</td>
+                        <td style="color: ${ans.isCorrect ? 'var(--green-success)' : 'var(--red-alert)'}">${ans.userAnswerText}</td>
+                        <td>${ans.correctAnswerText}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        document.getElementById('retake-btn').addEventListener('click', () => {
+            setupScreen.style.display = 'block';
+            resultsScreen.style.display = 'none';
+        });
+
+    </script>
+</body>
+</html>

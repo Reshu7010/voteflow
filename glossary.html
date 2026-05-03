@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Civic Glossary | VoteFlow</title>
+    <meta name="description" content="The VoteFlow Civic Dictionary.">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/navigation.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .glossary-layout {
+            display: grid;
+            grid-template-columns: 80px 1fr;
+            min-height: calc(100vh - 80px);
+            padding-top: 80px;
+        }
+
+        .alphabet-nav {
+            position: sticky;
+            top: 80px;
+            height: calc(100vh - 80px);
+            background: var(--bg-card);
+            border-right: 1px solid var(--border-subtle);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 24px 0;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+
+        .alphabet-nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .letter-link {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-weight: 600;
+            border-radius: 50%;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+        }
+
+        .letter-link:hover, .letter-link.active {
+            background: var(--gold-glow);
+            color: var(--gold-primary);
+        }
+
+        .glossary-content {
+            padding: 40px;
+        }
+
+        .controls-bar {
+            position: sticky;
+            top: 80px;
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            padding: 24px 0;
+            z-index: 100;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .search-wrapper {
+            position: relative;
+            max-width: 600px;
+        }
+
+        .search-wrapper i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        #search-input {
+            padding-left: 48px;
+            font-size: 1.1rem;
+        }
+
+        .filters {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-pill {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            padding: 6px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .filter-pill:hover {
+            border-color: var(--gold-primary);
+            color: var(--text-primary);
+        }
+
+        .filter-pill.active {
+            background: var(--gold-primary);
+            color: var(--bg-primary);
+            border-color: var(--gold-primary);
+        }
+
+        .terms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 24px;
+        }
+
+        .term-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 24px;
+            transition: border-color 0.2s, transform 0.2s;
+            cursor: pointer;
+        }
+
+        .term-card:hover {
+            border-color: var(--border-active);
+            transform: translateY(-2px);
+        }
+
+        .term-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .term-name {
+            font-family: var(--font-heading);
+            font-size: 1.2rem;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .term-cat {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background: var(--bg-elevated);
+            color: var(--gold-primary);
+            border: 1px solid var(--gold-glow);
+        }
+
+        .term-def {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .term-expanded {
+            display: none;
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 16px;
+            margin-top: 16px;
+            animation: pageFadeIn 0.3s;
+        }
+
+        .term-card.open .term-expanded {
+            display: block;
+        }
+
+        .term-card.open {
+            border-color: var(--gold-primary);
+            box-shadow: var(--glow-gold-sm);
+        }
+
+        @media (max-width: 768px) {
+            .glossary-layout {
+                grid-template-columns: 1fr;
+            }
+            .alphabet-nav {
+                display: none;
+            }
+            .glossary-content {
+                padding: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="navbar-brand">
+                <img src="assets/logo.svg" alt="VoteFlow Logo">
+                VoteFlow
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="how-elections-work.html" class="nav-link">How Elections Work</a>
+                <a href="journey.html" class="nav-link">My Voting Journey</a>
+                <a href="ai-guide.html" class="nav-link">AI Guide</a>
+                <a href="timeline.html" class="nav-link">Timeline</a>
+                <a href="glossary.html" class="nav-link active">Glossary</a>
+            </div>
+            <button class="mobile-menu-btn" aria-label="Toggle Menu">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="mobile-nav-overlay"></div>
+
+    <main class="glossary-layout">
+        <aside class="alphabet-nav" id="alphabet-nav">
+            <!-- Populated by JS -->
+        </aside>
+
+        <section class="glossary-content">
+            <header>
+                <h1 class="text-gold" style="font-family: var(--font-hero); font-size: 3rem;">Civic Dictionary</h1>
+                <p style="font-size: 1.1rem;">Clear, non-partisan definitions for complex political terms.</p>
+            </header>
+
+            <div class="controls-bar">
+                <div class="search-wrapper">
+                    <i data-lucide="search"></i>
+                    <input type="text" id="search-input" placeholder="Search for terms (e.g., Ballot, Gerrymandering)...">
+                </div>
+                <div class="filters" id="category-filters">
+                    <button class="filter-pill active" data-cat="All">All</button>
+                    <button class="filter-pill" data-cat="Voting">Voting</button>
+                    <button class="filter-pill" data-cat="Systems">Systems</button>
+                    <button class="filter-pill" data-cat="Legal">Legal</button>
+                </div>
+                <div style="font-size: 0.9rem; color: var(--text-muted);" id="result-count">Showing all terms</div>
+            </div>
+
+            <div class="terms-grid" id="terms-grid">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+    </main>
+
+    <button id="floating-ai-btn" aria-label="Ask VoteFlow AI">
+        <i data-lucide="bot"></i>
+    </button>
+
+    <script src="js/navigation.js" type="module"></script>
+    <script src="js/glossary.js" type="module"></script>
+</body>
+</html>

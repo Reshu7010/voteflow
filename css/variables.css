@@ -1,0 +1,45 @@
+:root {
+  /* Color Palette */
+  --bg-primary: #07090F;
+  --bg-secondary: #0D1220;
+  --bg-card: #111827;
+  --bg-elevated: #1A2235;
+  --gold-primary: #D4A843;
+  --gold-soft: #F0C96A;
+  --gold-glow: rgba(212, 168, 67, 0.15);
+  --blue-accent: #4F8EF7;
+  --blue-soft: rgba(79, 142, 247, 0.1);
+  --green-success: #34D399;
+  --red-alert: #F87171;
+  --text-primary: #EDF2FF;
+  --text-secondary: #8FA3BF;
+  --text-muted: #4A5568;
+  --border-subtle: rgba(212, 168, 67, 0.12);
+  --border-active: rgba(212, 168, 67, 0.45);
+  /* Typography */
+  --font-hero: "Outfit", sans-serif;
+  --font-heading: "Outfit", sans-serif;
+  --font-body: "DM Sans", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+
+  /* Shadows & Glows */
+  --glow-gold: 0 0 40px var(--gold-glow);
+  --glow-gold-sm: 0 0 15px var(--gold-glow);
+  
+  /* Glassmorphism */
+  --glass-bg: rgba(17, 24, 39, 0.7);
+  --glass-blur: blur(20px);
+  --glass-border: 1px solid var(--border-subtle);
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 200ms ease;
+  --transition-slow: 300ms ease;
+
+  /* Layout */
+  --max-width: 1200px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 32px;
+  --spacing-xl: 64px;
+}

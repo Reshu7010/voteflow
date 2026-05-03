@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How Elections Work | VoteFlow</title>
+    <meta name="description" content="Understand the anatomy of an election. Dive deep into election types, systems, and processes.">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/navigation.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .page-header {
+            padding: 120px 0 60px;
+            background: linear-gradient(180deg, var(--bg-elevated) 0%, var(--bg-primary) 100%);
+            border-bottom: 1px solid var(--border-subtle);
+            text-align: center;
+        }
+
+        .breadcrumb {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 24px;
+        }
+
+        .breadcrumb a {
+            color: var(--gold-primary);
+        }
+
+        /* Tabs System */
+        .tabs-container {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            padding-bottom: 16px;
+            margin-bottom: 32px;
+            scrollbar-width: none;
+        }
+        .tabs-container::-webkit-scrollbar { display: none; }
+
+        .tab-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all var(--transition-normal);
+            font-weight: 500;
+        }
+
+        .tab-btn.active {
+            background: var(--gold-primary);
+            color: var(--bg-primary);
+            border-color: var(--gold-primary);
+            box-shadow: var(--glow-gold-sm);
+        }
+
+        .tab-content {
+            display: none;
+            animation: pageFadeIn 0.3s forwards;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .tab-card {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        /* Flip Cards */
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 32px;
+        }
+
+        .flip-card {
+            background-color: transparent;
+            height: 300px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .flip-card:hover .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 16px;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .flip-card-front {
+            background: var(--bg-card);
+            border: 1px solid var(--border-active);
+        }
+
+        .flip-card-back {
+            background: var(--bg-elevated);
+            border: 1px solid var(--gold-primary);
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front h3 {
+            color: var(--gold-primary);
+            font-size: 1.5rem;
+            margin-bottom: 16px;
+        }
+        
+        .vs-badge {
+            background: var(--bg-primary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--border-subtle);
+            font-size: 0.9rem;
+            font-family: var(--font-mono);
+            color: var(--text-secondary);
+            margin: 16px 0;
+        }
+
+        /* Vertical Timeline */
+        .vertical-timeline {
+            position: relative;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .vertical-timeline::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 24px;
+            width: 2px;
+            background: var(--border-active);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 70px;
+            margin-bottom: 40px;
+        }
+
+        .timeline-icon {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 2px solid var(--gold-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold-primary);
+            z-index: 2;
+        }
+
+        /* AI Inline Widget */
+        .ai-inline-widget {
+            background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-elevated) 100%);
+            border: 1px solid var(--gold-primary);
+            border-radius: 16px;
+            padding: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: var(--glow-gold-sm);
+            margin-top: 80px;
+        }
+
+        @media (max-width: 768px) {
+            .tab-card { grid-template-columns: 1fr; }
+            .ai-inline-widget { flex-direction: column; text-align: center; gap: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" id="skip-to-content">Skip to main content</a>
+
+    <!-- Top Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="navbar-brand">
+                <img src="assets/logo.svg" alt="VoteFlow Logo">
+                VoteFlow
+            </a>
+            
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="how-elections-work.html" class="nav-link active">How Elections Work</a>
+                <a href="journey.html" class="nav-link">My Voting Journey</a>
+                <a href="ai-guide.html" class="nav-link">AI Guide</a>
+                <a href="timeline.html" class="nav-link">Timeline</a>
+                <a href="glossary.html" class="nav-link">Glossary</a>
+                <a href="quiz.html" class="nav-link">Quiz</a>
+            </div>
+
+            <div class="nav-actions">
+                <a href="journey.html" class="btn btn-gold">Start My Journey</a>
+            </div>
+
+            <button class="mobile-menu-btn" aria-label="Toggle Menu">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Overlay -->
+    <div class="mobile-nav-overlay">
+        <!-- populated by js/navigation.js but manually including for structure -->
+        <div class="nav-links">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="how-elections-work.html" class="nav-link active">How Elections Work</a>
+            <a href="journey.html" class="nav-link">My Voting Journey</a>
+            <a href="ai-guide.html" class="nav-link">AI Guide</a>
+            <a href="timeline.html" class="nav-link">Timeline</a>
+            <a href="glossary.html" class="nav-link">Glossary</a>
+            <a href="quiz.html" class="nav-link">Quiz</a>
+        </div>
+    </div>
+
+    <main id="main-content">
+        <header class="page-header reveal">
+            <div class="container">
+                <div class="breadcrumb">
+                    <a href="index.html">Home</a> &gt; <span>How Elections Work</span>
+                </div>
+                <h1>The Anatomy of an Election</h1>
+                <p style="font-size: 1.2rem; max-width: 600px; margin: 0 auto;">Understand the mechanics behind democracy. Dive deep into the different types of elections, how votes are counted, and who runs the show.</p>
+            </div>
+        </header>
+
+        <section class="container reveal">
+            <h2 class="section-title">Types of Elections</h2>
+            
+            <div class="tabs-container">
+                <button class="tab-btn active" data-target="tab-general">General</button>
+                <button class="tab-btn" data-target="tab-primary">Primary</button>
+                <button class="tab-btn" data-target="tab-local">Local</button>
+                <button class="tab-btn" data-target="tab-by">By-Election</button>
+                <button class="tab-btn" data-target="tab-ref">Referendum</button>
+            </div>
+
+            <div id="tab-general" class="tab-content active">
+                <div class="card tab-card">
+                    <div>
+                        <h3 class="text-gold" style="font-size: 2rem;">General Election</h3>
+                        <p>A standard election, usually held at regular intervals, where most or all members of a given political body are chosen. In India, this typically refers to the Lok Sabha elections.</p>
+                        <ul style="margin-top: 16px;">
+                            <li style="margin-bottom: 8px;"><strong>When it happens:</strong> Usually every 5 years (India).</li>
+                            <li style="margin-bottom: 8px;"><strong>Who participates:</strong> All eligible adult citizens.</li>
+                            <li><strong>Key Fact:</strong> These elections determine the Prime Minister and the ruling government.</li>
+                        </ul>
+                    </div>
+                    <div style="text-align: center;">
+                        <i data-lucide="globe-2" style="width: 120px; height: 120px; color: var(--gold-primary); opacity: 0.5;"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tab-primary" class="tab-content">
+                <div class="card tab-card">
+                    <div>
+                        <h3 class="text-gold" style="font-size: 2rem;">Primary Election</h3>
+                        <p>An election used either to narrow the field of candidates for a given elective office or to determine the nominees for political parties in advance of a general election. (More common in the US than India).</p>
+                    </div>
+                    <div style="text-align: center;">
+                        <i data-lucide="users" style="width: 120px; height: 120px; color: var(--gold-primary); opacity: 0.5;"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Other tabs can be populated similarly -->
+            <div id="tab-local" class="tab-content">
+                <div class="card tab-card">
+                    <div>
+                        <h3 class="text-gold" style="font-size: 2rem;">Local Election</h3>
+                        <p>Elections held for local bodies like Municipal Corporations, Municipalities, or Panchayats. They deal with local infrastructure, sanitation, and civic amenities.</p>
+                    </div>
+                </div>
+            </div>
+            <div id="tab-by" class="tab-content">
+                <div class="card tab-card">
+                    <div>
+                        <h3 class="text-gold" style="font-size: 2rem;">By-Election</h3>
+                        <p>An election held to fill a political office that has become vacant between regularly scheduled elections (e.g., due to resignation or death).</p>
+                    </div>
+                </div>
+            </div>
+            <div id="tab-ref" class="tab-content">
+                <div class="card tab-card">
+                    <div>
+                        <h3 class="text-gold" style="font-size: 2rem;">Referendum</h3>
+                        <p>A direct vote by the electorate on a particular proposal or issue, rather than a vote for a candidate.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="container reveal" style="padding-top: 40px;">
+            <h2 class="section-title">The Electoral System Explainer</h2>
+            <div class="comparison-grid">
+                
+                <div class="flip-card">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <h3>First Past the Post</h3>
+                            <div class="vs-badge">VS</div>
+                            <h3>Proportional Representation</h3>
+                            <p class="text-muted" style="margin-top: auto; font-size: 0.9rem;">Hover to flip</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <h4 class="text-gold">First Past the Post (FPTP)</h4>
+                            <p style="font-size: 0.9rem;">The candidate with the most votes in a constituency wins, even if they don't have an absolute majority. (Used in India for Lok Sabha).</p>
+                            <hr style="width: 100%; border: none; border-top: 1px solid var(--border-subtle); margin: 16px 0;">
+                            <h4 class="text-gold">Proportional Representation</h4>
+                            <p style="font-size: 0.9rem;">Parties gain seats in proportion to the number of votes cast for them. Used in Rajya Sabha elections in India.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flip-card">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <h3>Direct Election</h3>
+                            <div class="vs-badge">VS</div>
+                            <h3>Indirect Election</h3>
+                            <p class="text-muted" style="margin-top: auto; font-size: 0.9rem;">Hover to flip</p>
+                        </div>
+                        <div class="flip-card-back">
+                            <h4 class="text-gold">Direct Election</h4>
+                            <p style="font-size: 0.9rem;">Citizens vote directly for their representatives. Example: Voting for Members of Parliament (MPs) in Lok Sabha.</p>
+                            <hr style="width: 100%; border: none; border-top: 1px solid var(--border-subtle); margin: 16px 0;">
+                            <h4 class="text-gold">Indirect Election</h4>
+                            <p style="font-size: 0.9rem;">Citizens vote for representatives who then vote for a higher office. Example: The President of India is elected indirectly.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="container reveal">
+            <h2 class="section-title">The Full Election Lifecycle</h2>
+            <div class="vertical-timeline">
+                
+                <div class="timeline-item card">
+                    <div class="timeline-icon"><i data-lucide="megaphone"></i></div>
+                    <h3 class="text-gold">Phase 1: Election Announced</h3>
+                    <p>The Election Commission officially announces the election dates and the Model Code of Conduct comes into effect immediately.</p>
+                </div>
+
+                <div class="timeline-item card">
+                    <div class="timeline-icon"><i data-lucide="file-signature"></i></div>
+                    <h3 class="text-gold">Phase 2: Candidate Nominations</h3>
+                    <p>Candidates file their nomination papers, declare their assets, and are scrutinized by the Returning Officer.</p>
+                </div>
+
+                <div class="timeline-item card">
+                    <div class="timeline-icon"><i data-lucide="mic"></i></div>
+                    <h3 class="text-gold">Phase 3: Campaign Period</h3>
+                    <p>Political parties hold rallies, distribute manifestos, and appeal to voters. This ends 48 hours before polling begins.</p>
+                </div>
+
+                <div class="timeline-item card">
+                    <div class="timeline-icon"><i data-lucide="box-select"></i></div>
+                    <h3 class="text-gold">Phase 4: Election Day</h3>
+                    <p>Voters cast their ballots at designated polling stations using Electronic Voting Machines (EVMs) in India.</p>
+                </div>
+
+                <div class="timeline-item card">
+                    <div class="timeline-icon"><i data-lucide="bar-chart-3"></i></div>
+                    <h3 class="text-gold">Phase 5: Counting & Results</h3>
+                    <p>Votes are counted under strict supervision, and the Returning Officer officially declares the results.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="container reveal">
+            <div class="ai-inline-widget">
+                <div>
+                    <h3 style="font-size: 1.8rem; margin-bottom: 8px;">Have a question about elections?</h3>
+                    <p class="text-secondary">Our non-partisan AI guide can explain any complex electoral topic.</p>
+                </div>
+                <a href="ai-guide.html" class="btn btn-gold" style="font-size: 1.1rem; padding: 16px 32px;">Ask VoteFlow AI <i data-lucide="arrow-right"></i></a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Floating AI Button -->
+    <button id="floating-ai-btn" aria-label="Ask VoteFlow AI">
+        <i data-lucide="bot"></i>
+    </button>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>VoteFlow provides civic education only. We do not endorse any political party or candidate.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/navigation.js" type="module"></script>
+    <script>
+        if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+
+        // Tabs Logic
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active classes
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active class
+                btn.classList.add('active');
+                document.getElementById(btn.getAttribute('data-target')).classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

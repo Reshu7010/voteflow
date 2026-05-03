@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <defs>
+    <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F0C96A" />
+      <stop offset="100%" stop-color="#D4A843" />
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+      <feMerge>
+        <feMergeNode in="coloredBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  
+  <!-- Stylized Ballot Box -->
+  <path d="M 20 40 L 80 40 L 75 90 L 25 90 Z" fill="none" stroke="#4F8EF7" stroke-width="4" stroke-linejoin="round" />
+  <path d="M 15 30 L 85 30 L 85 40 L 15 40 Z" fill="#4F8EF7" />
+  
+  <!-- Ballot slot -->
+  <line x1="35" y1="35" x2="65" y2="35" stroke="#07090F" stroke-width="3" stroke-linecap="round"/>
+  
+  <!-- Flowing Checkmark -->
+  <path d="M 35 60 L 50 75 L 85 20" fill="none" stroke="url(#goldGradient)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+</svg>

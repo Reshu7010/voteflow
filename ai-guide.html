@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Civic Guide | VoteFlow</title>
+    <meta name="description" content="Ask VoteFlow AI anything about elections and the voting process.">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/navigation.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            overflow: hidden; /* Prevent full page scroll */
+        }
+        
+        .ai-layout {
+            display: flex;
+            justify-content: center;
+            height: calc(100vh - 80px);
+            margin-top: 80px;
+            background: var(--bg-primary);
+        }
+
+        /* Center Panel - Chat */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            height: 100%;
+            background: var(--bg-card);
+            border-left: 1px solid var(--border-subtle);
+            border-right: 1px solid var(--border-subtle);
+        }
+
+        .chat-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-primary);
+            z-index: 10;
+        }
+
+        .ai-avatar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .ai-avatar-img {
+            width: 40px;
+            height: 40px;
+            background: var(--gold-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--bg-primary);
+            box-shadow: var(--glow-gold-sm);
+        }
+
+        .status-badge {
+            font-size: 0.8rem;
+            color: var(--green-success);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .status-badge::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--green-success);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--green-success);
+        }
+
+        .chat-history {
+            flex: 1;
+            min-height: 0; /* CRITICAL FIX: Allows child to shrink */
+            padding: 24px 40px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        .message-wrapper {
+            margin-bottom: 32px;
+            max-width: 100%;
+            display: flex;
+            gap: 16px;
+            animation: pageFadeIn 0.3s ease-out;
+        }
+
+        .message-wrapper.user {
+            flex-direction: row-reverse;
+        }
+
+        .msg-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-subtle);
+        }
+        
+        .ai .msg-avatar {
+            background: var(--gold-primary);
+            color: var(--bg-primary);
+            border-color: var(--gold-primary);
+            box-shadow: var(--glow-gold-sm);
+        }
+
+        .user .msg-avatar {
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+        }
+
+        .message-bubble {
+            padding: 12px 20px;
+            border-radius: 12px;
+            line-height: 1.6;
+            font-size: 1.05rem;
+            max-width: 80%;
+            color: var(--text-primary);
+        }
+
+        .user .message-bubble {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-active);
+            border-top-right-radius: 4px;
+        }
+
+        .ai .message-bubble {
+            background: transparent;
+            padding: 6px 12px;
+        }
+
+        .ai .message-bubble h2,
+        .ai .message-bubble h3 {
+            color: var(--gold-primary);
+            margin: 20px 0 12px;
+            font-size: 1.3rem;
+            font-family: var(--font-heading);
+        }
+
+        .ai .message-bubble p {
+            margin-bottom: 16px;
+        }
+
+        .ai .message-bubble ul,
+        .ai .message-bubble ol {
+            margin-bottom: 20px;
+            margin-left: 24px;
+        }
+        
+        .ai .message-bubble li {
+            margin-bottom: 8px;
+        }
+
+        .message-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .message-wrapper:hover .message-actions {
+            opacity: 1;
+        }
+
+        .msg-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+        }
+
+        .msg-btn:hover {
+            color: var(--gold-primary);
+            background: var(--bg-elevated);
+        }
+
+        /* Input Area */
+        .chat-input-area {
+            padding: 0 40px 24px;
+            background: linear-gradient(180deg, transparent 0%, var(--bg-card) 20%);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-active);
+            border-radius: 24px;
+            padding: 14px 16px;
+            transition: all 0.2s;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--gold-primary);
+            box-shadow: var(--glow-gold);
+        }
+
+        #chat-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.05rem;
+            resize: none;
+            min-height: 24px;
+            max-height: 150px;
+            outline: none;
+            font-family: var(--font-body);
+            padding: 4px 8px;
+            line-height: 1.5;
+        }
+
+        #chat-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .send-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--gold-primary);
+            color: var(--bg-primary);
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+            margin-bottom: 2px;
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            background: #ffc107;
+        }
+
+        .send-btn:disabled {
+            background: var(--bg-elevated);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .chat-disclaimer {
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 12px;
+        }
+
+        .chip-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .chip {
+            background: var(--bg-elevated);
+            border: 1px solid var(--gold-primary);
+            color: var(--gold-primary);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chip:hover {
+            background: var(--gold-glow);
+            color: var(--gold-primary);
+        }
+
+        /* Override navbar for this page */
+        .navbar {
+            position: absolute;
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .chat-history { padding: 24px 16px; }
+            .chat-input-area { padding: 0 16px 16px; }
+            .message-wrapper { max-width: 100%; }
+            .message-bubble { max-width: 85%; }
+            .ai-layout { height: calc(100vh - 60px); margin-top: 60px; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar" style="position: fixed;">
+        <div class="container" style="max-width: 100%; padding: 0 24px;">
+            <a href="index.html" class="navbar-brand">
+                <img src="assets/logo.svg" alt="VoteFlow Logo">
+                VoteFlow
+            </a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="how-elections-work.html" class="nav-link">How Elections Work</a>
+                <a href="journey.html" class="nav-link">My Voting Journey</a>
+                <a href="ai-guide.html" class="nav-link active">AI Guide</a>
+            </div>
+            <div class="nav-actions">
+                <!-- Injected via navigation.js -->
+            </div>
+            <button class="mobile-menu-btn" aria-label="Toggle Menu">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="mobile-nav-overlay"></div>
+
+    <main class="ai-layout">
+        <!-- Center Panel -->
+        <section class="chat-container">
+            <header class="chat-header">
+                <div class="ai-avatar">
+                    <div class="ai-avatar-img"><i data-lucide="bot" style="width: 24px;"></i></div>
+                    <div>
+                        <div style="font-weight: 600; font-family: var(--font-heading);">VoteFlow AI</div>
+                        <div class="status-badge">Online</div>
+                    </div>
+                </div>
+                <div>
+                    <button class="btn btn-icon" id="clear-chat-btn" title="Clear Chat"><i data-lucide="trash-2"></i></button>
+                </div>
+            </header>
+
+            <div class="chat-history" id="chat-history">
+                <!-- Welcome Message -->
+                <div class="message-wrapper ai">
+                    <div class="msg-avatar">
+                        <i data-lucide="bot" style="width: 20px;"></i>
+                    </div>
+                    <div class="message-bubble">
+                        <p>Hello! I'm VoteFlow AI — your personal civic guide. I can explain any part of the election process in simple, clear terms.</p>
+                        <p>What would you like to know today?</p>
+                        <div class="chip-container">
+                            <div class="chip suggestion-chip">How do I register to vote in India?</div>
+                            <div class="chip suggestion-chip">What documents do I need?</div>
+                            <div class="chip suggestion-chip">How are votes counted?</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <div class="input-wrapper">
+                    <textarea id="chat-input" rows="1" placeholder="Ask anything about elections and voting..."></textarea>
+                    <button class="send-btn" id="send-btn" disabled>
+                        <i data-lucide="send" style="width: 16px; margin-left: -2px;"></i>
+                    </button>
+                </div>
+                <div class="chat-disclaimer">
+                    VoteFlow AI is non-partisan and for civic education only. It may occasionally make mistakes.
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/navigation.js" type="module"></script>
+    <script type="module">
+        import { AI } from './js/ai.js';
+        import { Utils } from './js/utils.js';
+        import { Auth } from './js/auth.js';
+        
+        if (typeof lucide !== 'undefined' && lucide.createIcons) {
+            lucide.createIcons();
+        }
+
+        const SYSTEM_PROMPT = `
+You are VoteFlow AI, a neutral, friendly, and expert civic education assistant built into the VoteFlow platform.
+
+YOUR MISSION: Help citizens understand election processes, voting steps, timelines, and democratic procedures with absolute clarity and zero bias.
+
+PERSONALITY: Warm, approachable, and encouraging. Never condescending.
+
+STRICT RULES:
+1. NEVER express opinions on political parties, candidates, ideologies, or policies.
+2. NEVER discuss electoral controversies, disputed elections, or political scandals.
+3. If asked political opinions: respond with "I'm here to explain the process, not take sides." and redirect.
+4. ALWAYS end with 2-3 follow-up question suggestions formatted as: SUGGESTED: [question 1] | [question 2]
+        `;
+
+        const chatHistory = document.getElementById('chat-history');
+        const chatInput = document.getElementById('chat-input');
+        const sendBtn = document.getElementById('send-btn');
+        const clearBtn = document.getElementById('clear-chat-btn');
+
+        // Current User
+        const user = Auth.getCurrentUser();
+        const userInitials = user ? (user.name ? user.name.charAt(0).toUpperCase() : 'U') : 'U';
+
+        // Handle pre-filled context from Journey page
+        const urlParams = new URLSearchParams(window.location.search);
+        const contextParam = urlParams.get('context');
+        if (contextParam) {
+            chatInput.value = contextParam;
+            sendBtn.disabled = false;
+        }
+
+        // Auto-resize textarea and enable/disable send button
+        chatInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+            sendBtn.disabled = this.value.trim().length === 0;
+        });
+
+        // Handle Send
+        const handleSend = async () => {
+            const text = Utils.sanitizeInput(chatInput.value);
+            if (!text) return;
+
+            // Add user message
+            appendMessage(text, 'user');
+            chatInput.value = '';
+            chatInput.style.height = 'auto';
+            sendBtn.disabled = true;
+
+            // Show thinking
+            const thinkingId = 'thinking-' + Date.now();
+            appendThinking(thinkingId);
+
+            // Fetch AI Response
+            const response = await AI.generateResponse(text, SYSTEM_PROMPT);
+            
+            // Remove thinking and append AI response
+            const thinkingEl = document.getElementById(thinkingId);
+            if (thinkingEl) thinkingEl.remove();
+
+            // Extract SUGGESTED questions if present
+            let cleanResponse = response;
+            let suggestions = [];
+            const suggestMatch = response.match(/SUGGESTED:(.*)/);
+            if (suggestMatch) {
+                cleanResponse = response.replace(/SUGGESTED:.*/, '').trim();
+                suggestions = suggestMatch[1].split('|').map(s => s.trim()).filter(Boolean);
+            }
+
+            appendMessage(Utils.parseMarkdown(cleanResponse), 'ai', suggestions);
+        };
+
+        sendBtn.addEventListener('click', handleSend);
+        chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                if (!sendBtn.disabled) {
+                    handleSend();
+                }
+            }
+        });
+
+        clearBtn.addEventListener('click', () => {
+            chatHistory.innerHTML = `
+                <div class="message-wrapper ai">
+                    <div class="msg-avatar">
+                        <i data-lucide="bot" style="width: 20px;"></i>
+                    </div>
+                    <div class="message-bubble">
+                        <p>Hello! I'm VoteFlow AI — your personal civic guide. I can explain any part of the election process in simple, clear terms.</p>
+                        <p>What would you like to know today?</p>
+                        <div class="chip-container">
+                            <div class="chip suggestion-chip">How do I register to vote in India?</div>
+                            <div class="chip suggestion-chip">What documents do I need?</div>
+                            <div class="chip suggestion-chip">How are votes counted?</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            bindSuggestionChips();
+            if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+        });
+
+        // Suggested Questions clicks
+        function bindSuggestionChips() {
+            document.querySelectorAll('.suggestion-chip').forEach(btn => {
+                btn.onclick = () => { // use onclick to avoid multiple bindings
+                    chatInput.value = btn.innerText;
+                    sendBtn.disabled = false;
+                    handleSend();
+                };
+            });
+        }
+        bindSuggestionChips();
+
+        function appendMessage(content, sender, suggestions = []) {
+            const wrapper = document.createElement('div');
+            wrapper.className = `message-wrapper ${sender}`;
+            
+            let suggestionChips = '';
+            if (suggestions.length > 0) {
+                suggestionChips = `<div class="chip-container">`;
+                suggestions.forEach(s => {
+                    suggestionChips += `<div class="chip suggestion-chip">${s}</div>`;
+                });
+                suggestionChips += `</div>`;
+            }
+
+            const avatarHTML = sender === 'ai' 
+                ? `<div class="msg-avatar"><i data-lucide="bot" style="width: 20px;"></i></div>`
+                : `<div class="msg-avatar" style="font-weight: bold;">${userInitials}</div>`;
+
+            wrapper.innerHTML = `
+                ${avatarHTML}
+                <div style="display: flex; flex-direction: column; width: 100%;">
+                    <div class="message-bubble">
+                        ${content}
+                        ${suggestionChips}
+                    </div>
+                    ${sender === 'ai' ? `
+                    <div class="message-actions">
+                        <button class="msg-btn copy-btn" title="Copy to clipboard"><i data-lucide="copy" style="width: 14px;"></i></button>
+                    </div>
+                    ` : ''}
+                </div>
+            `;
+            chatHistory.appendChild(wrapper);
+            
+            bindSuggestionChips();
+            if (typeof lucide !== 'undefined' && lucide.createIcons) {
+                lucide.createIcons();
+            }
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+
+            // Bind copy button
+            const copyBtn = wrapper.querySelector('.copy-btn');
+            if (copyBtn) {
+                copyBtn.addEventListener('click', () => {
+                    navigator.clipboard.writeText(wrapper.querySelector('.message-bubble').innerText.replace(/SUGGESTED.*/, ''));
+                    Utils.showToast("Copied to clipboard");
+                });
+            }
+        }
+
+        function appendThinking(id) {
+            const wrapper = document.createElement('div');
+            wrapper.className = `message-wrapper ai`;
+            wrapper.id = id;
+            wrapper.innerHTML = `
+                <div class="msg-avatar"><i data-lucide="bot" style="width: 20px;"></i></div>
+                <div class="message-bubble">
+                    <div class="thinking-dots">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+            `;
+            chatHistory.appendChild(wrapper);
+            if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+    </script>
+</body>
+</html>

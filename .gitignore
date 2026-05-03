@@ -1,0 +1,13 @@
+# Sensitive config (contains API keys)
+js/config.js
+
+# Test scripts
+test_api.js
+test_models.js
+
+# Node modules
+node_modules/
+
+# OS Files
+.DS_Store
+Thumbs.db

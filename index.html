@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoteFlow | Your journey through democracy</title>
+    <meta name="description" content="VoteFlow guides you through every step of the democratic process — from registration to results — in plain, simple language.">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/navigation.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Home specific styles */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            padding-top: 80px; /* navbar height */
+        }
+        
+        .hero-content {
+            max-width: 800px;
+            z-index: 10;
+        }
+        
+        .eyebrow {
+            color: var(--gold-primary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            display: block;
+        }
+
+        .hero h1 {
+            margin-bottom: 24px;
+            text-shadow: 0 0 40px rgba(212, 168, 67, 0.2);
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            margin-bottom: 40px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+        }
+
+        .scroll-indicator-container {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--gold-primary);
+        }
+
+        .stats-bar {
+            background: var(--bg-elevated);
+            padding: 40px 0;
+            border-top: 1px solid var(--border-subtle);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            text-align: center;
+        }
+
+        .stat-item {
+            border-right: 1px solid var(--border-subtle);
+        }
+
+        .stat-item:last-child {
+            border-right: none;
+        }
+
+        .stat-number {
+            font-family: var(--font-heading);
+            font-size: 2.5rem;
+            color: var(--gold-primary);
+            font-weight: 800;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 40px;
+        }
+
+        .feature-card {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--gold-glow);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold-primary);
+        }
+
+        .how-it-works-flow {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-top: 64px;
+            position: relative;
+        }
+
+        .how-it-works-flow::before {
+            content: '';
+            position: absolute;
+            top: 32px;
+            left: 50px;
+            right: 50px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--gold-primary) 0%, var(--bg-primary) 100%);
+            z-index: -1;
+        }
+
+        .step-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            width: 250px;
+            background: var(--bg-primary);
+            padding: 10px;
+        }
+
+        .step-number {
+            width: 64px;
+            height: 64px;
+            background: var(--bg-card);
+            border: 2px solid var(--gold-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            color: var(--gold-primary);
+            margin-bottom: 24px;
+            box-shadow: var(--glow-gold-sm);
+        }
+
+        .journey-preview-container {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            padding-bottom: 20px;
+            scrollbar-width: thin;
+        }
+
+        .journey-card {
+            min-width: 280px;
+            flex-shrink: 0;
+        }
+
+        .testimonial-section {
+            background: linear-gradient(135deg, rgba(212, 168, 67, 0.1) 0%, transparent 100%);
+            padding: 80px 0;
+            text-align: center;
+            border-top: 1px solid var(--border-subtle);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .quote-text {
+            font-family: var(--font-hero);
+            font-size: 2.5rem;
+            color: var(--gold-primary);
+            margin-bottom: 24px;
+            font-style: italic;
+        }
+
+        .ai-preview-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 64px;
+            align-items: center;
+        }
+
+        .chat-mockup {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--glow-gold-sm);
+        }
+
+        .chat-bubble {
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            max-width: 80%;
+        }
+
+        .chat-bubble.user {
+            background: var(--bg-elevated);
+            margin-left: auto;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-bubble.ai {
+            background: var(--gold-glow);
+            border: 1px solid var(--border-subtle);
+            margin-right: auto;
+            border-bottom-left-radius: 4px;
+        }
+
+        .cta-banner {
+            background: var(--bg-card);
+            border: 1px solid var(--gold-primary);
+            border-radius: 16px;
+            padding: 64px;
+            text-align: center;
+            margin: 80px auto;
+            box-shadow: var(--glow-gold);
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .hero-actions { flex-direction: column; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .stat-item { border-right: none; margin-bottom: 24px; }
+            .how-it-works-flow { flex-direction: column; align-items: center; gap: 40px; }
+            .how-it-works-flow::before { display: none; }
+            .ai-preview-split { grid-template-columns: 1fr; }
+            .cta-banner { padding: 32px; }
+        }
+    </style>
+</head>
+<body>
+    <a href="#main-content" id="skip-to-content">Skip to main content</a>
+
+    <!-- Top Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <a href="index.html" class="navbar-brand">
+                <img src="assets/logo.svg" alt="VoteFlow Logo">
+                VoteFlow
+            </a>
+            
+            <div class="nav-links">
+                <a href="index.html" class="nav-link active">Home</a>
+                <a href="how-elections-work.html" class="nav-link">How Elections Work</a>
+                <a href="journey.html" class="nav-link">My Voting Journey</a>
+                <a href="ai-guide.html" class="nav-link">AI Guide</a>
+                <a href="timeline.html" class="nav-link">Timeline</a>
+                <a href="glossary.html" class="nav-link">Glossary</a>
+                <a href="quiz.html" class="nav-link">Quiz</a>
+            </div>
+
+            <div class="nav-actions">
+
+                <a href="journey.html" class="btn btn-gold">Start My Journey</a>
+            </div>
+
+            <button class="mobile-menu-btn" aria-label="Toggle Menu">
+                <i data-lucide="menu"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Overlay -->
+    <div class="mobile-nav-overlay">
+        <div class="nav-links">
+            <a href="index.html" class="nav-link active">Home</a>
+            <a href="how-elections-work.html" class="nav-link">How Elections Work</a>
+            <a href="journey.html" class="nav-link">My Voting Journey</a>
+            <a href="ai-guide.html" class="nav-link">AI Guide</a>
+            <a href="timeline.html" class="nav-link">Timeline</a>
+            <a href="glossary.html" class="nav-link">Glossary</a>
+            <a href="quiz.html" class="nav-link">Quiz</a>
+        </div>
+    </div>
+
+    <main id="main-content">
+        <!-- Hero Section -->
+        <section class="hero">
+            <div class="hero-bg" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                <img src="assets/india_map.png" alt="India Map Outline" style="position: absolute; opacity: 0.25; width: 80%; max-width: 800px; max-height: 80vh; object-fit: contain; pointer-events: none; mix-blend-mode: screen;">
+                <!-- Particles generated via JS -->
+            </div>
+            <div class="container hero-content">
+                <span class="eyebrow">Civic Education Platform</span>
+                <h1 class="reveal">Understand Your Vote.<br>Shape Your Future.</h1>
+                <p class="reveal" style="transition-delay: 100ms;">VoteFlow guides you through every step of the democratic process — from registration to results — in plain, simple language.</p>
+                <div class="hero-actions reveal" style="transition-delay: 200ms;">
+                    <a href="journey.html" class="btn btn-gold">Start My Voting Journey <i data-lucide="arrow-right"></i></a>
+                    <a href="ai-guide.html" class="btn btn-ghost">Ask the AI Guide</a>
+                </div>
+            </div>
+            <div class="scroll-indicator-container scroll-indicator">
+                <i data-lucide="chevron-down"></i>
+            </div>
+        </section>
+
+        <!-- Stats Bar -->
+        <section class="stats-bar">
+            <div class="container">
+                <div class="stats-grid">
+                    <div class="stat-item reveal">
+                        <div class="stat-number">900M+</div>
+                        <div class="stat-label">Eligible Voters</div>
+                    </div>
+                    <div class="stat-item reveal" style="transition-delay: 100ms;">
+                        <div class="stat-number">50+</div>
+                        <div class="stat-label">Election Types</div>
+                    </div>
+                    <div class="stat-item reveal" style="transition-delay: 200ms;">
+                        <div class="stat-number">200+</div>
+                        <div class="stat-label">Terms Defined</div>
+                    </div>
+                    <div class="stat-item reveal" style="transition-delay: 300ms;">
+                        <div class="stat-number">10</div>
+                        <div class="stat-label">Journey Maps</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section class="container reveal">
+            <h2 class="section-title">Empowering the Modern Voter</h2>
+            <div class="features-grid">
+                <div class="card feature-card">
+                    <div class="feature-icon"><i data-lucide="map"></i></div>
+                    <h3>Interactive Journey Maps</h3>
+                    <p>Visual step-by-step flows guiding you from registration to casting your ballot.</p>
+                </div>
+                <div class="card feature-card">
+                    <div class="feature-icon"><i data-lucide="bot"></i></div>
+                    <h3>AI-Powered Q&A Guide</h3>
+                    <p>Ask anything about elections and get absolute clarity instantly.</p>
+                </div>
+                <div class="card feature-card">
+                    <div class="feature-icon"><i data-lucide="calendar"></i></div>
+                    <h3>Live Timeline Visualizer</h3>
+                    <p>See exactly how election phases unfold over time.</p>
+                </div>
+                <div class="card feature-card">
+                    <div class="feature-icon"><i data-lucide="book-open"></i></div>
+                    <h3>Complete Glossary</h3>
+                    <p>Over 200 civic terms explained simply and without jargon.</p>
+                </div>
+                <div class="card feature-card">
+                    <div class="feature-icon"><i data-lucide="brain-circuit"></i></div>
+                    <h3>Civic Knowledge Quiz</h3>
+                    <p>Test what you've learned and become a democracy scholar.</p>
+                </div>
+                <div class="card feature-card">
+                    <div class="feature-icon"><i data-lucide="globe"></i></div>
+                    <h3>Multi-Country Support</h3>
+                    <p>Localized rules and systems for your specific democracy.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works -->
+        <section class="container reveal">
+            <h2 class="section-title">How It Works</h2>
+            <div class="how-it-works-flow">
+                <div class="step-item">
+                    <div class="step-number">1</div>
+                    <h3>Choose Your Country</h3>
+                    <p>Select your region to get localized election rules and processes.</p>
+                </div>
+                <div class="step-item">
+                    <div class="step-number">2</div>
+                    <h3>Follow Your Journey</h3>
+                    <p>Track your progress through personalized, step-by-step guides.</p>
+                </div>
+                <div class="step-item">
+                    <div class="step-number">3</div>
+                    <h3>Ask the AI Anything</h3>
+                    <p>Use the AI assistant to clarify doubts and expand your civic knowledge.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Journey Preview -->
+        <section class="container reveal">
+            <h2 class="section-title">Your Voting Journey, Visualized</h2>
+            <div class="journey-preview-container">
+                <div class="card journey-card">
+                    <div class="badge">Step 1</div>
+                    <h3 style="margin-top: 16px;">Register</h3>
+                    <p>Ensure you are on the electoral roll before deadlines close.</p>
+                    <a href="journey.html">Learn More &rarr;</a>
+                </div>
+                <div class="card journey-card">
+                    <div class="badge">Step 2</div>
+                    <h3 style="margin-top: 16px;">Verify Eligibility</h3>
+                    <p>Check requirements like age, citizenship, and residency.</p>
+                    <a href="journey.html">Learn More &rarr;</a>
+                </div>
+                <div class="card journey-card">
+                    <div class="badge">Step 3</div>
+                    <h3 style="margin-top: 16px;">Find Polling Station</h3>
+                    <p>Locate where you need to go on election day.</p>
+                    <a href="journey.html">Learn More &rarr;</a>
+                </div>
+                <div class="card journey-card">
+                    <div class="badge">Step 4</div>
+                    <h3 style="margin-top: 16px;">Cast Your Vote</h3>
+                    <p>Understand the voting machine or ballot paper process.</p>
+                    <a href="journey.html">Learn More &rarr;</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Testimonial -->
+        <section class="testimonial-section reveal">
+            <div class="container">
+                <div class="quote-text">"An informed voter is democracy's greatest strength."</div>
+            </div>
+        </section>
+
+        <!-- AI Preview -->
+        <section class="container reveal" style="padding-top: 80px;">
+            <div class="ai-preview-split">
+                <div>
+                    <h2 style="font-size: 2.5rem; margin-bottom: 24px;">Meet Your AI Civic Guide</h2>
+                    <p style="font-size: 1.1rem; margin-bottom: 24px;">Powered by Google Gemini, the VoteFlow AI is designed to break down complex electoral systems into simple, easy-to-understand answers.</p>
+                    <ul style="margin-bottom: 32px; list-style-type: none;">
+                        <li style="margin-bottom: 12px;"><i data-lucide="check" class="text-gold" style="vertical-align: middle; margin-right: 8px;"></i> Completely non-partisan</li>
+                        <li style="margin-bottom: 12px;"><i data-lucide="check" class="text-gold" style="vertical-align: middle; margin-right: 8px;"></i> Explains jargon in simple terms</li>
+                        <li style="margin-bottom: 12px;"><i data-lucide="check" class="text-gold" style="vertical-align: middle; margin-right: 8px;"></i> Adapts to your country's rules</li>
+                    </ul>
+                    <a href="ai-guide.html" class="btn btn-ghost">Try the AI Guide <i data-lucide="sparkles"></i></a>
+                </div>
+                <div class="chat-mockup">
+                    <div class="chat-bubble user">
+                        How do I know if I'm registered to vote in India?
+                    </div>
+                    <div class="chat-bubble ai">
+                        <p><strong>Checking your registration in India is easy!</strong></p>
+                        <p>You can verify if your name is on the Electoral Roll by:</p>
+                        <ol style="margin-left: 20px; margin-top: 10px;">
+                            <li>Visiting the National Voters' Services Portal (NVSP) website.</li>
+                            <li>Searching by your EPIC number (Voter ID card number).</li>
+                            <li>Or searching by your personal details (Name, Age, State, etc.).</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Banner -->
+        <section class="container reveal">
+            <div class="cta-banner">
+                <h2 style="font-family: var(--font-hero); font-size: 3rem; color: var(--gold-primary);">Ready to become a confident voter?</h2>
+                <p style="font-size: 1.2rem; margin-bottom: 32px;">Join thousands of citizens taking charge of their democratic rights.</p>
+                <a href="journey.html" class="btn btn-gold" style="font-size: 1.2rem; padding: 16px 32px;">Begin Your VoteFlow Journey</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Floating AI Button -->
+    <button id="floating-ai-btn" aria-label="Ask VoteFlow AI">
+        <i data-lucide="bot"></i>
+    </button>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a href="index.html" class="navbar-brand">
+                        <img src="assets/logo.svg" alt="VoteFlow Logo">
+                        VoteFlow
+                    </a>
+                    <div class="tagline">"Your journey through democracy, step by step."</div>
+                    <div class="non-partisan-badge" style="margin-top: 24px; display: inline-flex;">
+                        <i data-lucide="shield-check"></i> Non-partisan & Independent
+                    </div>
+                </div>
+                <div>
+                    <h4 class="footer-heading">Education</h4>
+                    <div class="footer-links">
+                        <a href="how-elections-work.html">How Elections Work</a>
+                        <a href="timeline.html">Election Timeline</a>
+                        <a href="glossary.html">Civic Glossary</a>
+                        <a href="quiz.html">Knowledge Quiz</a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="footer-heading">Tools</h4>
+                    <div class="footer-links">
+                        <a href="journey.html">My Voting Journey</a>
+                        <a href="ai-guide.html">AI Civic Guide</a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="footer-heading">Legal</h4>
+                    <div class="footer-links">
+                        <a href="#">Privacy Policy</a>
+                        <a href="#">Terms of Service</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>VoteFlow provides civic education only. We do not endorse any political party or candidate.</p>
+                <p>&copy; 2026 VoteFlow Platform.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/navigation.js" type="module"></script>
+    <script>
+        if (typeof lucide !== 'undefined' && lucide.createIcons) {
+            lucide.createIcons();
+        }
+        
+        // Simple background particle generator for Hero
+        const bg = document.querySelector('.hero-bg');
+        if (bg) {
+            for(let i=0; i<30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + 'vw';
+                particle.style.top = Math.random() * 100 + 'vh';
+                const size = Math.random() * 4 + 2;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                particle.style.animationDelay = (Math.random() * 5) + 's';
+                bg.appendChild(particle);
+            }
+        }
+    </script>
+</body>
+</html>
